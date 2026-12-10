@@ -41,6 +41,8 @@ Beta TestNet only, free faucet POKT. No mainnet, no paid service.
 
 - `index.html`: the live page. A form to run a check, the recorded relay,
   and the method. Static, no build step.
+- `assets/pokt-icon.png`: the Pocket logo, the pd disc, used in the page
+  header.
 - `api/check.py`: the serverless function. Takes `height` and
   `relayed_hash`, asks the public Beta RPC, compares, returns JSON.
 - `monitor.py`: the same check as a command line tool. Standard library
