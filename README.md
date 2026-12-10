@@ -45,7 +45,6 @@ Beta TestNet only, free faucet POKT. No mainnet, no paid service.
   `relayed_hash`, asks the public Beta RPC, compares, returns JSON.
 - `monitor.py`: the same check as a command line tool. Standard library
   only.
-- `vercel.json`: pins the function runtime to Python 3.12.
 
 ## Run it locally
 
