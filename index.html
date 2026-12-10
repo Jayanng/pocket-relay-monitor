@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Relay Monitor</title>
+<meta name="description" content="Check a Pocket relay against direct RPC. One question, two sources, one comparison.">
+<style>
+  :root {
+    --paper: #F7F5F0;
+    --dark: #111827;
+    --muted: #6B7280;
+    --blue: #004BE8;
+    --blue-tint: #E9F2FF;
+    --card: #FFFFFF;
+    --line: #E2E8F0;
+    --green: #15803D;
+    --red: #B91C1C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--dark);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--blue); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 20px; letter-spacing: -1px;
+  }
+  .wordmark { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+  .pill {
+    margin-left: auto; background: var(--blue); color: #fff;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  h1 { font-size: 34px; line-height: 1.15; margin: 24px 0 8px; letter-spacing: -0.5px; }
+  h1 span { color: var(--blue); }
+  .lede { font-size: 18px; color: #334155; margin: 0 0 28px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 22px; margin-bottom: 20px;
+  }
+  .card h2 { font-size: 16px; margin: 0 0 6px; }
+  .card p { margin: 0 0 14px; color: #334155; }
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+  input {
+    width: 100%; padding: 11px 12px; font-size: 15px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--dark);
+  }
+  input:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+  button {
+    margin-top: 16px; background: var(--blue); color: #fff; border: 0;
+    font-size: 16px; font-weight: 700; padding: 12px 22px; border-radius: 10px;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .result { margin-top: 16px; padding: 14px; border-radius: 10px; display: none; font-size: 15px; }
+  .result.pass { display: block; background: #F0FDF4; border: 1px solid #BBF7D0; color: var(--green); }
+  .result.fail { display: block; background: #FEF2F2; border: 1px solid #FECACA; color: var(--red); }
+  .result.error { display: block; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
+  .result code { display: block; margin-top: 8px; font-size: 13px; word-break: break-all; color: var(--dark); }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; word-break: break-all; }
+  ol { margin: 0; padding-left: 20px; color: #334155; }
+  ol li { margin-bottom: 8px; }
+  .links a { color: var(--blue); text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  .links li { margin-bottom: 6px; }
+  footer { margin-top: 32px; font-size: 14px; color: var(--muted); }
+  footer a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="logo">p</span>
+    <span class="wordmark">pocket</span>
+    <span class="pill">BETA TESTNET &middot; $0 COST</span>
+  </header>
+
+  <h1>Pocket Relay Monitor<br><span>Verify, don't trust.</span></h1>
+  <p class="lede">A relay says a block has a hash. Ask the public chain directly, compare the two, and you know whether the relay told the truth. No key, no account, no payment.</p>
+
+  <div class="card">
+    <h2>Run a check</h2>
+    <p>Paste the hash your relay returned, and the block height you asked for. The monitor asks the public Beta RPC directly and compares.</p>
+    <label for="height">Block height</label>
+    <input id="height" type="number" value="1" min="1">
+    <label for="hash">Relayed hash</label>
+    <input id="hash" type="text" value="43D60C4DC5BFEC0084F4044C506AFCD840E113851C77AE0514606231CFE3F074">
+    <button id="run" type="button">Run check</button>
+    <div id="result" class="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>The recorded relay</h2>
+    <p>On Dec 9, 2026, a SAGE gateway on Beta TestNet relayed CometBFT block 1 and got hash <span class="mono">43D60C4DC5BFEC0084F4044C506AFCD840E113851C77AE0514606231CFE3F074</span>. The public Beta RPC returned the same hash. Identical. That is the default check above, and it passes.</p>
+    <p>Session 1b138222, service pnf-pocket-beta, 32 endpoints. Gateway and app staked with free faucet POKT. No mainnet, no paid service.</p>
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <ol>
+      <li>Your relay returns a block hash. That is source one.</li>
+      <li>The monitor asks the public Beta RPC for the same block, directly, with no gateway and no supplier in the middle. That is source two.</li>
+      <li>If the hashes match, the relay told the truth. If they differ, do not trust it.</li>
+    </ol>
+  </div>
+
+  <div class="card links">
+    <h2>Build one yourself</h2>
+    <ul>
+      <li><a href="https://github.com/Jayanng/pocket-relay-monitor">Repo and guide</a>: the full code, the API, and how to deploy it on Vercel.</li>
+      <li><a href="https://github.com/Jayanng/pocket-sage-gateway-deployment">SAGE gateway deployment</a>: the gateway the recorded relay ran through.</li>
+      <li><a href="https://docs.pocket.network/protocol/architecture/">Pocket docs, Architecture</a>: sessions, claims and proofs.</li>
+      <li><a href="https://explorer.pocket.network/params">Explorer parameters</a>: session length, windows, stakes.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Built by <a href="https://github.com/Jayanng">Jayanng</a>, a Pocket Network ambassador. Beta TestNet only, free faucet POKT. The direct check reads <a href="https://sauron-rpc.beta.infra.pocket.network">the public Beta RPC</a>.
+  </footer>
+</div>
+
+<script>
+  var runBtn = document.getElementById("run");
+  var resultBox = document.getElementById("result");
+  runBtn.addEventListener("click", function () {
+    var height = document.getElementById("height").value || "1";
+    var hash = document.getElementById("hash").value.trim();
+    if (!hash) {
+      resultBox.className = "result error";
+      resultBox.textContent = "Paste the hash your relay returned first.";
+      return;
+    }
+    runBtn.disabled = true;
+    runBtn.textContent = "Checking...";
+    resultBox.className = "result";
+    resultBox.textContent = "";
+    var url = "/api/check?height=" + encodeURIComponent(height) +
+      "&relayed_hash=" + encodeURIComponent(hash);
+    fetch(url)
+      .then(function (resp) { return resp.json(); })
+      .then(function (data) {
+        if (data.result === "PASS") {
+          resultBox.className = "result pass";
+          resultBox.innerHTML = "<strong>PASS: the relay told the truth.</strong>" +
+            "<code>Relayed: " + data.relayed_hash + "<br>Direct: " + data.direct_hash + "<br>Block: " + data.height + "</code>";
+        } else if (data.result === "FAIL") {
+          resultBox.className = "result fail";
+          resultBox.innerHTML = "<strong>FAIL: the hashes differ. Do not trust this relay.</strong>" +
+            "<code>Relayed: " + data.relayed_hash + "<br>Direct: " + data.direct_hash + "<br>Block: " + data.height + "</code>";
+        } else {
+          resultBox.className = "result error";
+          resultBox.textContent = "Check failed: " + (data.error || "unknown error");
+        }
+      })
+      .catch(function (err) {
+        resultBox.className = "result error";
+        resultBox.textContent = "Check failed: " + err.message;
+      })
+      .finally(function () {
+        runBtn.disabled = false;
+        runBtn.textContent = "Run check";
+      });
+  });
+</script>
+</body>
+</html>
